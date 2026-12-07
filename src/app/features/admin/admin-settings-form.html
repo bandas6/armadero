@@ -18,7 +18,7 @@
         <label for="wa" class="admin-label">Número de WhatsApp</label>
         <input id="wa" formControlName="whatsappNumber" inputmode="numeric" placeholder="573001234567" class="admin-input" />
         <p class="mt-1 text-xs" style="color: var(--gris);">
-          Formato internacional sin el signo +. Déjalo vacío para usar el del servidor.
+          Un solo número, con el 57 adelante y sin +, guiones ni espacios (ej. 573162542637). Déjalo vacío para usar el del servidor.
           @if (whatsappSource() === 'panel') { Activo: este número. }
           @else if (whatsappSource() === 'env') { Activo: el del servidor ({{ effectiveWhatsapp() }}). }
           @else { Sin número: el botón de cotizar está deshabilitado. }
@@ -77,14 +77,17 @@
     <section class="space-y-4" formArrayName="faqs">
       <h2 class="text-base font-semibold">Preguntas frecuentes</h2>
       <p class="-mt-2 text-xs" style="color: var(--gris);">
-        Son seis y van al final del inicio. Puedes cambiar el texto; la cantidad y el lugar no.
+        Son seis y van al final del inicio. Puedes cambiar el texto; la cantidad y el lugar no. Los saltos de línea se respetan en la página.
       </p>
       @for (faq of faqs.controls; track $index; let i = $index) {
         <div [formGroupName]="i" class="rounded-lg border p-3" style="border-color: var(--linea); background: var(--hueso-alt);">
           <label [for]="'faq-q-' + i" class="admin-label">Pregunta {{ i + 1 }}</label>
           <input [id]="'faq-q-' + i" formControlName="q" class="admin-input" />
           <label [for]="'faq-a-' + i" class="admin-label mt-2">Respuesta</label>
-          <textarea [id]="'faq-a-' + i" formControlName="a" rows="2" class="admin-input text-sm"></textarea>
+          <textarea [id]="'faq-a-' + i" formControlName="a" rows="5" class="admin-input text-sm"></textarea>
+          <p class="mt-1 text-right text-xs" [style.color]="(faq.value.a?.length ?? 0) > aMax ? '#8c4a34' : 'var(--gris)'">
+            {{ faq.value.a?.length ?? 0 }} / {{ aMax }}
+          </p>
         </div>
       }
     </section>
