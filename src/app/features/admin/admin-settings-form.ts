@@ -7,6 +7,8 @@ import { apiErrorMessage } from './admin-utils';
 
 /** Las preguntas frecuentes son seis: se edita el texto, no la cantidad. */
 const FAQ_COUNT = 6;
+/** Vacío o un solo número internacional sin +: solo dígitos. */
+const WHATSAPP_PATTERN = /^\s*(\d{10,15})?\s*$/;
 export const FAQ_Q_MAX = 120;
 export const FAQ_A_MAX = 1000;
 
@@ -31,7 +33,8 @@ export class AdminSettingsForm {
   effectiveWhatsapp = signal<string | null>(null);
 
   form = this.fb.nonNullable.group({
-    whatsappNumber: ['', Validators.pattern(/^\s*(\d{10,15})?\s*$/)],
+    whatsappNumber: ['', Validators.pattern(WHATSAPP_PATTERN)],
+    whatsappSecondaryNumber: ['', Validators.pattern(WHATSAPP_PATTERN)],
     hoursWeekday: [''],
     hoursSaturday: [''],
     announcement: [''],
@@ -64,6 +67,7 @@ export class AdminSettingsForm {
   private patch(s: AdminSettings) {
     this.form.patchValue({
       whatsappNumber: s.whatsappNumber,
+      whatsappSecondaryNumber: s.whatsappSecondaryNumber ?? '',
       hoursWeekday: s.hoursWeekday,
       hoursSaturday: s.hoursSaturday,
       announcement: s.announcement,
@@ -90,6 +94,9 @@ export class AdminSettingsForm {
 
   /** Dice exactamente qué campo falla, en vez de un mensaje genérico. */
   private invalidReason(): string {
+    if (this.form.controls.whatsappSecondaryNumber.invalid) {
+      return 'Segundo WhatsApp: solo dígitos y con el 57 adelante (ej. 573046475104). Sin guiones ni espacios.';
+    }
     if (this.form.controls.whatsappNumber.invalid) {
       return 'WhatsApp: un solo número, solo dígitos y con el 57 adelante (ej. 573162542637). Sin guiones ni espacios.';
     }

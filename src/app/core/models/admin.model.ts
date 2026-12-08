@@ -89,6 +89,8 @@ export interface AdminFaq {
 
 export interface AdminSettings {
   whatsappNumber: string;
+  /** Segunda línea, solo se muestra en el pie. '' = ninguna. */
+  whatsappSecondaryNumber: string;
   hoursWeekday: string;
   hoursSaturday: string;
   announcement: string;

@@ -15,13 +15,21 @@
       <h2 class="text-base font-semibold">Contacto</h2>
 
       <div>
-        <label for="wa" class="admin-label">Número de WhatsApp</label>
+        <label for="wa" class="admin-label">Número de WhatsApp principal</label>
         <input id="wa" formControlName="whatsappNumber" inputmode="numeric" placeholder="573001234567" class="admin-input" />
         <p class="mt-1 text-xs" style="color: var(--gris);">
           Un solo número, con el 57 adelante y sin +, guiones ni espacios (ej. 573162542637). Déjalo vacío para usar el del servidor.
           @if (whatsappSource() === 'panel') { Activo: este número. }
           @else if (whatsappSource() === 'env') { Activo: el del servidor ({{ effectiveWhatsapp() }}). }
           @else { Sin número: el botón de cotizar está deshabilitado. }
+        </p>
+      </div>
+
+      <div>
+        <label for="wa2" class="admin-label">Segundo número de WhatsApp (opcional)</label>
+        <input id="wa2" formControlName="whatsappSecondaryNumber" inputmode="numeric" placeholder="573046475104" class="admin-input" />
+        <p class="mt-1 text-xs" style="color: var(--gris);">
+          Mismo formato. Se muestra en el pie de página como otra línea para escribir; las cotizaciones siempre llegan al número principal.
         </p>
       </div>
 
