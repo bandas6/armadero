@@ -95,6 +95,10 @@ export interface SiteSettings {
   faqs: { q: string; a: string }[];
   whatsappConfigured: boolean;
   whatsappContactUrl: string | null;
+  // Opcionales por si la API aún no los manda (despliegue escalonado).
+  whatsappDisplay?: string | null;
+  whatsappSecondaryDisplay?: string | null;
+  whatsappSecondaryUrl?: string | null;
 }
 
 /** Banner del home (lo edita el panel). */

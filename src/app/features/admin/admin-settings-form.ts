@@ -7,6 +7,10 @@ import { apiErrorMessage } from './admin-utils';
 
 /** Las preguntas frecuentes son seis: se edita el texto, no la cantidad. */
 const FAQ_COUNT = 6;
+/** Vacío o un solo número internacional sin +: solo dígitos. */
+const WHATSAPP_PATTERN = /^\s*(\d{10,15})?\s*$/;
+export const FAQ_Q_MAX = 120;
+export const FAQ_A_MAX = 1000;
 
 @Component({
   selector: 'app-admin-settings-form',
@@ -18,6 +22,9 @@ export class AdminSettingsForm {
   private fb = inject(FormBuilder);
   private service = inject(AdminSettingsService);
 
+  readonly qMax = FAQ_Q_MAX;
+  readonly aMax = FAQ_A_MAX;
+
   loading = signal(true);
   saving = signal(false);
   saved = signal(false);
@@ -26,7 +33,8 @@ export class AdminSettingsForm {
   effectiveWhatsapp = signal<string | null>(null);
 
   form = this.fb.nonNullable.group({
-    whatsappNumber: [''],
+    whatsappNumber: ['', Validators.pattern(WHATSAPP_PATTERN)],
+    whatsappSecondaryNumber: ['', Validators.pattern(WHATSAPP_PATTERN)],
     hoursWeekday: [''],
     hoursSaturday: [''],
     announcement: [''],
@@ -59,6 +67,7 @@ export class AdminSettingsForm {
   private patch(s: AdminSettings) {
     this.form.patchValue({
       whatsappNumber: s.whatsappNumber,
+      whatsappSecondaryNumber: s.whatsappSecondaryNumber ?? '',
       hoursWeekday: s.hoursWeekday,
       hoursSaturday: s.hoursSaturday,
       announcement: s.announcement,
@@ -74,8 +83,8 @@ export class AdminSettingsForm {
       const f = list[i] ?? { q: '', a: '' };
       this.faqs.push(
         this.fb.nonNullable.group({
-          q: [f.q, [Validators.required, Validators.maxLength(120)]],
-          a: [f.a, [Validators.required, Validators.maxLength(400)]],
+          q: [f.q, [Validators.required, Validators.maxLength(FAQ_Q_MAX)]],
+          a: [f.a, [Validators.required, Validators.maxLength(FAQ_A_MAX)]],
         }),
       );
     }
@@ -83,10 +92,32 @@ export class AdminSettingsForm {
     this.effectiveWhatsapp.set(s.effectiveWhatsapp);
   }
 
+  /** Dice exactamente qué campo falla, en vez de un mensaje genérico. */
+  private invalidReason(): string {
+    if (this.form.controls.whatsappSecondaryNumber.invalid) {
+      return 'Segundo WhatsApp: solo dígitos y con el 57 adelante (ej. 573046475104). Sin guiones ni espacios.';
+    }
+    if (this.form.controls.whatsappNumber.invalid) {
+      return 'WhatsApp: un solo número, solo dígitos y con el 57 adelante (ej. 573162542637). Sin guiones ni espacios.';
+    }
+    const problems: string[] = [];
+    this.faqs.controls.forEach((g, i) => {
+      const q = g.get('q')!;
+      const a = g.get('a')!;
+      if (q.hasError('required')) problems.push(`a la pregunta ${i + 1} le falta el texto`);
+      if (q.hasError('maxlength')) problems.push(`la pregunta ${i + 1} pasa de ${FAQ_Q_MAX} caracteres`);
+      if (a.hasError('required')) problems.push(`a la pregunta ${i + 1} le falta la respuesta`);
+      if (a.hasError('maxlength')) {
+        problems.push(`la respuesta ${i + 1} tiene ${a.value.length} caracteres (máximo ${FAQ_A_MAX})`);
+      }
+    });
+    return problems.length ? `Revisa: ${problems.join('; ')}.` : 'Revisa los campos marcados.';
+  }
+
   async save() {
     if (this.form.invalid) {
       this.form.markAllAsTouched();
-      this.error.set('Las seis preguntas necesitan pregunta y respuesta.');
+      this.error.set(this.invalidReason());
       return;
     }
     this.saving.set(true);

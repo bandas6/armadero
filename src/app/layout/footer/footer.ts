@@ -53,7 +53,13 @@ import type { SiteSettings } from '../../core/models/catalog.model';
 
         <div>
           <p class="mb-2 font-semibold" style="color: var(--hueso);">Escríbenos</p>
-          <p class="mb-2.5 leading-relaxed">{{ phone }}</p>
+          <p class="mb-2.5 leading-relaxed">
+            {{ s?.whatsappDisplay || phone }}
+            @if (s?.whatsappSecondaryDisplay) {
+              <br />
+              <a [href]="s?.whatsappSecondaryUrl" style="color: var(--hueso);">{{ s?.whatsappSecondaryDisplay }}</a>
+            }
+          </p>
           <a
             [href]="s?.whatsappContactUrl || whatsappUrl"
             class="inline-flex min-h-11 items-center px-4 py-[11px] font-semibold no-underline"
